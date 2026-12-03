@@ -41,6 +41,25 @@ jobs:
           unzip -q kalkulator-snack.zip -d extracted
           find extracted -name gradlew -type f
 
+      - name: Generate Debug Keystore
+        run: |
+          PROJECT_DIR=$(dirname "$(find extracted -name gradlew -type f | head -n 1)")
+
+          if [ -z "$PROJECT_DIR" ] || [ "$PROJECT_DIR" = "." ]; then
+            echo "Folder project tidak ditemukan!"
+            exit 1
+          fi
+
+          keytool -genkeypair -v \
+            -keystore "$PROJECT_DIR/debug.keystore" \
+            -storepass android \
+            -alias androiddebugkey \
+            -keypass android \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000 \
+            -dname "CN=Android Debug,O=Android,C=US"
+
       - name: Build Android APK
         run: |
           GRADLEW=$(find extracted -name gradlew -type f | head -n 1)
