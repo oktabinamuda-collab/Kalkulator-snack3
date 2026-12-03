@@ -23,29 +23,38 @@ jobs:
           java-version: '17'
 
       - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
         with:
           packages: |
-            platform-tools
             platforms;android-35
             build-tools;35.0.0
 
       - name: Extract project ZIP
         run: |
-          mkdir extracted
+          mkdir -p extracted
+          if [ ! -f kalkulator-snack.zip ]; then
+            echo "File kalkulator-snack.zip tidak ditemukan!"
+            exit 1
+          fi
           unzip -q kalkulator-snack.zip -d extracted
           find extracted -name gradlew -type f
 
       - name: Build Android APK
         run: |
           GRADLEW=$(find extracted -name gradlew -type f | head -n 1)
+
           if [ -z "$GRADLEW" ]; then
-            echo "Gradle wrapper tidak ditemukan"
+            echo "Gradle wrapper tidak ditemukan!"
             exit 1
           fi
+
           PROJECT_DIR=$(dirname "$GRADLEW")
+
           chmod +x "$GRADLEW"
-          "$GRADLEW" -p "$PROJECT_DIR" assembleDebug
+
+          "$GRADLEW" -p "$PROJECT_DIR" \
+            --no-daemon \
+            assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
